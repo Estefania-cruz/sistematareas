@@ -124,7 +124,7 @@ public class TareaService {
         }
         if (estado != null && !estado.isBlank() && !"TODAS".equalsIgnoreCase(estado)) {
             sql.append(" AND t.estado::text = ?");
-            params.add(estado.trim().toUpperCase(Locale.ROOT));
+params.add(normalizarEstadoTarea(estado));
         }
         sql.append(" ORDER BY t.orden_columna ASC, t.creado_en DESC");
 
@@ -152,7 +152,7 @@ public class TareaService {
     }
 
     public TareaResponse crearTarea(TareaRequest req, UUID creadoPor) {
-        String estado = (req.estado() == null || req.estado().isBlank()) ? "PENDIENTE" : req.estado().toUpperCase(Locale.ROOT);
+        String estado = normalizarEstadoTarea(req.estado());
         String prioridad = (req.prioridad() == null || req.prioridad().isBlank()) ? "MEDIA" : req.prioridad().toUpperCase(Locale.ROOT);
         int orden = req.ordenColumna() != null ? req.ordenColumna() : 1;
 
@@ -179,8 +179,7 @@ public class TareaService {
     }
 
     public void actualizarEstadoYOrden(UUID tareaId, String nuevoEstado, Integer nuevoOrden) {
-        String estadoNormalizado = (nuevoEstado == null || nuevoEstado.isBlank()) ? "PENDIENTE" : nuevoEstado.trim().toUpperCase(Locale.ROOT);
-
+String estadoNormalizado = normalizarEstadoTarea(nuevoEstado);
         jdbc.update("""
                 UPDATE tareas
                 SET estado = ?::estado_tarea,
@@ -358,7 +357,7 @@ public class TareaService {
     }
 
     public void actualizarTareaDetalle(UUID tareaId, String nuevoEstado, Integer nuevoOrden, String titulo, String descripcion, Object responsable) {
-String estadoNormalizado = (nuevoEstado == null || nuevoEstado.isBlank()) ? "PENDIENTE" : nuevoEstado.trim().toUpperCase(Locale.ROOT);
+String estadoNormalizado = normalizarEstadoTarea(nuevoEstado);
         UUID asignadoUuid = resolverUsuarioId(responsable);
 
         jdbc.update("""
@@ -382,9 +381,7 @@ String estadoNormalizado = (nuevoEstado == null || nuevoEstado.isBlank()) ? "PEN
             Object responsable,
             Object fechaEntrega
     ) {
-        String estadoNormalizado = (nuevoEstado == null || nuevoEstado.isBlank())
-                ? "PENDIENTE"
-                : nuevoEstado.trim().toUpperCase(Locale.ROOT);
+        String estadoNormalizado = normalizarEstadoTarea(nuevoEstado);
         UUID asignadoUuid = resolverUsuarioId(responsable);
         Date fechaSql = parseSqlDate(fechaEntrega);
 
