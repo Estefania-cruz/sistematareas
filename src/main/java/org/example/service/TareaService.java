@@ -179,9 +179,7 @@ public class TareaService {
     }
 
     public void actualizarEstadoYOrden(UUID tareaId, String nuevoEstado, Integer nuevoOrden) {
-        String estadoNormalizado = (nuevoEstado == null || nuevoEstado.isBlank())
-                ? "PENDIENTE"
-                : nuevoEstado.trim().toUpperCase(Locale.ROOT);
+        String estadoNormalizado = (nuevoEstado == null || nuevoEstado.isBlank()) ? "PENDIENTE" : nuevoEstado.trim().toUpperCase(Locale.ROOT);
 
         jdbc.update("""
                 UPDATE tareas
@@ -360,9 +358,7 @@ public class TareaService {
     }
 
     public void actualizarTareaDetalle(UUID tareaId, String nuevoEstado, Integer nuevoOrden, String titulo, String descripcion, Object responsable) {
-        String estadoNormalizado = (nuevoEstado == null || nuevoEstado.isBlank())
-                ? "PENDIENTE"
-                : nuevoEstado.trim().toUpperCase(Locale.ROOT);
+String estadoNormalizado = (nuevoEstado == null || nuevoEstado.isBlank()) ? "PENDIENTE" : nuevoEstado.trim().toUpperCase(Locale.ROOT);
         UUID asignadoUuid = resolverUsuarioId(responsable);
 
         jdbc.update("""
@@ -404,5 +400,26 @@ public class TareaService {
             WHERE id = ?
             """, estadoNormalizado, nuevoOrden, titulo, descripcion, asignadoUuid, fechaSql, tareaId);
     }
+
+    private String normalizarEstadoTarea(String estado) {
+    if (estado == null || estado.isBlank()) {
+        return "PENDIENTE";
+    }
+    String limpio = estado.trim().toUpperCase(Locale.ROOT)
+            .replace('Á', 'A')
+            .replace('É', 'E')
+            .replace('Í', 'I')
+            .replace('Ó', 'O')
+            .replace('Ú', 'U')
+            .replace(' ', '_');
+
+    return switch (limpio) {
+        case "COMPLETADA", "COMPLETADO", "COMPLETADAS", "COMPLETADOS", "FINALIZADA", "FINALIZADO" -> "COMPLETADO";
+        case "EN_PROCESO", "EN_PROGRESO", "PROGRESO" -> "EN_PROGRESO";
+        case "POR_HACER", "TODO", "NUEVA", "NUEVO" -> "POR_HACER";
+        case "PENDIENTE", "PENDIENTES" -> "PENDIENTE";
+        default -> limpio;
+    };
+}
 
 }
